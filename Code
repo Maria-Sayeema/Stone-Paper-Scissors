@@ -1,0 +1,67 @@
+#!/bin/bash
+
+echo "Welcome to Stone-Paper-Scissors Game!"
+
+options=("Stone" "Paper" "Scissors")
+
+
+get_computer_choice() {
+  random_index=$((RANDOM % 3))
+  computer_choice=${options[$random_index]}
+}
+
+# Function to determine the winner
+determine_winner() {
+  player_choice=$1
+  get_computer_choice
+  zenity --info --text="Computer chose: $computer_choice"
+
+  if [ "$player_choice" == "$computer_choice" ]; then
+    zenity --info --text="It's a tie!"
+  elif [ "$player_choice" == "Stone" ] && [ "$computer_choice" == "Scissors" ]; then
+    zenity --info --text="You win!"
+    player_wins=$((player_wins + 1))
+  elif [ "$player_choice" == "Paper" ] && [ "$computer_choice" == "Stone" ]; then
+    zenity --info --text="You win!"
+    player_wins=$((player_wins + 1))
+  elif [ "$player_choice" == "Scissors" ] && [ "$computer_choice" == "Paper" ]; then
+    zenity --info --text="You win!"
+    player_wins=$((player_wins + 1))
+  else
+    zenity --info --text="Computer wins!"
+    computer_wins=$((computer_wins + 1))
+  fi
+}
+
+# Get number of rounds using Zenity
+num_rounds=$(zenity --entry --title="Number of Rounds" --text="Enter the number of rounds to play:")
+
+# Validate input
+if ! [[ "$num_rounds" =~ ^[0-9]+$ ]] || [ "$num_rounds" -le 0 ]; then
+  zenity --error --text="Please enter a valid positive integer for rounds."
+  exit 1
+fi
+
+player_wins=0
+computer_wins=0
+
+for ((i=1; i<=num_rounds; i++)); do
+  zenity --info --text="Round $i"
+  choice=$(zenity --entry --title="Choose Your Move" --text="Choose your move:\n1. Stone\n2. Paper\n3. Scissors")
+
+  case $choice in
+    1) determine_winner "Stone";;
+    2) determine_winner "Paper";;
+    3) determine_winner "Scissors";;
+    *) zenity --info --text="Invalid choice. Please choose 1, 2, or 3.";;
+  esac
+done
+
+# Determine the overall winner
+if [ $player_wins -gt $computer_wins ]; then
+  zenity --info --text="Congratulations! You are the overall winner with $player_wins wins."
+elif [ $player_wins -lt $computer_wins ]; then
+  zenity --info --text="Computer is the overall winner with $computer_wins wins. Better luck next time!"
+else
+  zenity --info --text="It's a tie! No overall winner."
+fi
